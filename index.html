@@ -1,0 +1,496 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Simulador de Autómatas APE 2</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.3);
+            padding: 40px;
+            width: 100%;
+            max-width: 900px;
+            margin-top: 20px;
+        }
+
+        h1 {
+            color: #1a1a2e;
+            text-align: center;
+            margin-bottom: 30px;
+            font-size: 2em;
+        }
+
+        h1 span {
+            color: #e94560;
+        }
+
+        .grid-layout {
+            display: grid;
+            grid-template-columns: 1fr 2fr;
+            gap: 20px;
+        }
+
+        @media (max-width: 768px) {
+            .grid-layout {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            color: #555;
+            margin-bottom: 8px;
+            font-weight: 600;
+        }
+
+        select, input {
+            width: 100%;
+            padding: 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 16px;
+            transition: all 0.3s ease;
+            background: #f8f9fa;
+        }
+
+        select:focus, input:focus {
+            outline: none;
+            border-color: #e94560;
+            background: white;
+            box-shadow: 0 0 0 4px rgba(233, 69, 96, 0.1);
+        }
+
+        button {
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(135deg, #e94560 0%, #0f3460 100%);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 18px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-top: 10px;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 30px rgba(233, 69, 96, 0.4);
+        }
+
+        .resultado {
+            margin-top: 20px;
+            padding: 15px;
+            border-radius: 10px;
+            text-align: center;
+            font-size: 20px;
+            font-weight: 700;
+            display: none;
+        }
+
+        .resultado.aceptado {
+            display: block;
+            background: linear-gradient(135deg, #00b894 0%, #00cec9 100%);
+            color: white;
+        }
+
+        .resultado.rechazado {
+            display: block;
+            background: linear-gradient(135deg, #d63031 0%, #e17055 100%);
+            color: white;
+        }
+        
+        .resultado.bloqueado {
+            display: block;
+            background: linear-gradient(135deg, #2d3436 0%, #636e72 100%);
+            color: white;
+        }
+
+        .panel {
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 20px;
+            margin-top: 20px;
+        }
+
+        .panel h3 {
+            color: #1a1a2e;
+            margin-bottom: 15px;
+            border-bottom: 2px solid #e0e0e0;
+            padding-bottom: 5px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 15px;
+            font-size: 14px;
+        }
+
+        th, td {
+            border: 1px solid #ddd;
+            padding: 8px;
+            text-align: left;
+        }
+
+        th {
+            background-color: #1a1a2e;
+            color: white;
+        }
+
+        .badge {
+            display: inline-block;
+            background: #e94560;
+            color: white;
+            padding: 4px 8px;
+            border-radius: 4px;
+            margin: 2px;
+            font-size: 12px;
+        }
+        
+        .mermaid {
+            background: white;
+            padding: 10px;
+            border-radius: 8px;
+            overflow-x: auto;
+            text-align: center;
+        }
+        
+        .paso-item {
+            padding: 8px;
+            border-bottom: 1px solid #ddd;
+            font-family: monospace;
+        }
+        .paso-item:last-child {
+            border-bottom: none;
+        }
+
+        #diagrama-img {
+            max-width: 100%;
+            height: auto;
+            min-height: 400px;
+            object-fit: contain;
+            background: #ffffff;
+            border: 2px solid #e0e0e0;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+            border-radius: 8px;
+            cursor: pointer;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        #diagrama-img:hover {
+            transform: scale(1.02);
+            box-shadow: 0 15px 30px rgba(233, 69, 96, 0.2);
+        }
+
+        #diagrama-container {
+            overflow-x: auto;
+            padding: 10px;
+        }
+
+        /* Modal Styles */
+        .modal {
+            display: none; 
+            position: fixed; 
+            z-index: 1000; 
+            left: 0;
+            top: 0;
+            width: 100%; 
+            height: 100%; 
+            overflow: auto; 
+            background-color: rgba(0,0,0,0.8);
+            backdrop-filter: blur(5px);
+            justify-content: center;
+            align-items: center;
+        }
+        
+        .modal-content {
+            display: block;
+            max-width: 90%;
+            max-height: 90vh;
+            object-fit: contain;
+            border-radius: 10px;
+            box-shadow: 0 0 30px rgba(0,0,0,0.5);
+            background: white;
+            padding: 20px;
+        }
+        
+        .close-btn {
+            position: absolute;
+            top: 15px;
+            right: 35px;
+            color: #f1f1f1;
+            font-size: 40px;
+            font-weight: bold;
+            transition: 0.3s;
+            cursor: pointer;
+            z-index: 1001;
+        }
+        
+        .close-btn:hover,
+        .close-btn:focus {
+            color: #e94560;
+            text-decoration: none;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>Simulador de <span>Autómatas</span></h1>
+
+    <div class="grid-layout">
+        <div>
+            <div class="form-group">
+                <label for="tipo">Selecciona el autómata:</label>
+                <select id="tipo" onchange="cargarInfo()">
+                    <option value="afd-notacion">AFD Notación Científica</option>
+                    <option value="afd-transacciones">AFD Transacciones</option>
+                    <option value="afd-cerradura">AFD Cerradura IoT</option>
+                    <option value="afnd-telemetria">AFND Telemetría IoT</option>
+                    <option value="afnd-genetica">AFND Genética</option>
+                    <option value="afnd-ecommerce">AFND E-commerce</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="input">Ingresa la secuencia (separada por comas):</label>
+                <input id="input" placeholder="Ej: SYN,SYN-ACK,ACK">
+            </div>
+
+            <button onclick="validar()">Validar Secuencia</button>
+
+            <div id="resultado" class="resultado"></div>
+            
+            <div class="panel" id="panel-ejecucion" style="display:none;">
+                <h3>Ejecución Paso a Paso</h3>
+                <div id="pasos-container"></div>
+            </div>
+        </div>
+
+        <div>
+            <div class="panel">
+                <h3>Información Formal</h3>
+                <p><strong>Alfabeto Σ:</strong> <span id="alfabeto-info"></span></p>
+                <p><strong>Estados Q:</strong> <span id="estados-info"></span></p>
+                <p><strong>Estado Inicial q0:</strong> <span id="inicial-info"></span></p>
+                <p><strong>Estados Finales F:</strong> <span id="finales-info"></span></p>
+            </div>
+            
+            <div class="panel" id="panel-diagrama" style="display: none;">
+                <h3>Diagrama de Transición</h3>
+                <div style="text-align: center;" id="diagrama-container">
+                    <img id="diagrama-img" src="" alt="Diagrama del autómata" onclick="openModal()">
+                </div>
+            </div>
+
+            <div class="panel">
+                <h3>Tabla de Transiciones (δ)</h3>
+                <table id="tabla-transiciones">
+                    <thead>
+                    </thead>
+                    <tbody>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<!-- Image Modal -->
+<div id="imageModal" class="modal" onclick="if(event.target == this) closeModal()">
+    <span class="close-btn" onclick="closeModal()">&times;</span>
+    <img class="modal-content" id="img01">
+</div>
+
+<script>
+    let infoAutomata = {};
+
+    function openModal() {
+        let img = document.getElementById("diagrama-img");
+        let modal = document.getElementById("imageModal");
+        let modalImg = document.getElementById("img01");
+        if(img.src) {
+            modal.style.display = "flex";
+            modalImg.src = img.src;
+        }
+    }
+
+    function closeModal() {
+        document.getElementById("imageModal").style.display = "none";
+    }
+
+    window.onload = function() {
+        // Un pequeño timeout asegura que mermaid cargue antes del primer render
+        setTimeout(cargarInfo, 500);
+    }
+
+    async function cargarInfo() {
+        let tipo = document.getElementById("tipo").value;
+        
+        try {
+            let res = await fetch("http://127.0.0.1:5001/api/info/" + tipo);
+            let data = await res.json();
+            infoAutomata = data;
+            
+            // Actualizar panel de informacion
+            document.getElementById("alfabeto-info").innerHTML = data.alfabeto.map(s => `<span class="badge">${s}</span>`).join('');
+            document.getElementById("estados-info").innerHTML = data.estados.map(s => `<span class="badge" style="background:#0f3460">${s}</span>`).join('');
+            document.getElementById("inicial-info").innerHTML = `<span class="badge" style="background:#00b894">${data.inicial}</span>`;
+            document.getElementById("finales-info").innerHTML = data.finales.map(s => `<span class="badge" style="background:#00b894">${s}</span>`).join('');
+            
+            // Actualizar tabla
+            let thead = document.querySelector("#tabla-transiciones thead");
+            let tbody = document.querySelector("#tabla-transiciones tbody");
+            
+            // Construir encabezado
+            let trHead = document.createElement("tr");
+            let thEstado = document.createElement("th");
+            thEstado.textContent = "Estados";
+            trHead.appendChild(thEstado);
+            
+            data.alfabeto.forEach(sym => {
+                let th = document.createElement("th");
+                th.textContent = sym;
+                trHead.appendChild(th);
+            });
+            thead.innerHTML = "";
+            thead.appendChild(trHead);
+            
+            // Construir cuerpo
+            tbody.innerHTML = "";
+            data.estados.forEach(estado => {
+                let tr = document.createElement("tr");
+                let tdEstado = document.createElement("td");
+                
+                // Mostrar si es inicial o final
+                let estadoStr = estado;
+                if(estado === data.inicial) estadoStr += " (Inicio)";
+                else if(data.finales.includes(estado)) estadoStr += " (Final)";
+                tdEstado.textContent = estadoStr;
+                tr.appendChild(tdEstado);
+                
+                data.alfabeto.forEach(sym => {
+                    let td = document.createElement("td");
+                    let dests = [];
+                    data.transiciones.forEach(t => {
+                        if (t.origen === estado) {
+                            let simbolos = t.simbolo.split(',').map(s => s.trim());
+                            // Some symbols could just be string, so we need to account for Exact Match or Regex
+                            if (simbolos.includes(sym) || t.simbolo === sym || t.simbolo === "cualquier") {
+                                dests.push(t.destino);
+                            }
+                        }
+                    });
+                    
+                    td.textContent = dests.length > 0 ? [...new Set(dests)].join(", ") : "-";
+                    tr.appendChild(td);
+                });
+                tbody.appendChild(tr);
+            });
+            
+            // Renderizar diagrama (imagen)
+            let panelDiagrama = document.getElementById("panel-diagrama");
+            let img = document.getElementById("diagrama-img");
+            if(data.imagen_url) {
+                img.src = data.imagen_url;
+                panelDiagrama.style.display = "block";
+            } else {
+                panelDiagrama.style.display = "none";
+            }
+            
+            // Limpiar resultados
+            document.getElementById("resultado").style.display = "none";
+            document.getElementById("panel-ejecucion").style.display = "none";
+            
+            // Ejemplos por defecto
+            let input = document.getElementById("input");
+            if(tipo === "afd-notacion") input.placeholder = "Ej: +,3,.,1,4,e,-,1,0 (o +3.14e-10)";
+            if(tipo === "afd-transacciones") input.placeholder = "Ej: a,c,l (a=AUTORIZAR, c=CAPTURAR, l=LIQUIDAR, e=CANCELAR)";
+            if(tipo === "afd-cerradura") input.placeholder = "Ej: f,f,o (f=FAIL, o=OK)";
+            if(tipo === "afnd-telemetria") input.placeholder = "Ej: r,t,h,c (r=HDR, t=TEMP, h=HUM, c=CRC)";
+            if(tipo === "afnd-genetica") input.placeholder = "Ej: K,G,cualquier,F";
+            if(tipo === "afnd-ecommerce") input.placeholder = "Ej: HOME,SEARCH,SEARCH,CART";
+            
+        } catch(err) {
+            console.error("Error cargando info:", err);
+        }
+    }
+
+    async function validar() {
+        let tipo = document.getElementById("tipo").value;
+        let inputValue = document.getElementById("input").value;
+        let entrada = inputValue.split(",").map(s => s.trim()).filter(s => s);
+        let resultado = document.getElementById("resultado");
+        let panelEjecucion = document.getElementById("panel-ejecucion");
+        let pasosContainer = document.getElementById("pasos-container");
+
+        if (entrada.length === 0 && tipo !== "afd-notacion") {
+            if(inputValue.length === 0){
+                resultado.className = "resultado rechazado";
+                resultado.textContent = "Ingresa una secuencia";
+                resultado.style.display = "block";
+                return;
+            }
+        }
+        
+        if(tipo === "afd-notacion" && entrada.length === 1 && !inputValue.includes(",")) {
+            entrada = inputValue.split("");
+        }
+
+        try {
+            let res = await fetch("http://127.0.0.1:5001/api/validar/" + tipo, {
+                method: "POST",
+                headers: {"Content-Type": "application/json"},
+                body: JSON.stringify({secuencia: entrada})
+            });
+            let data = await res.json();
+            
+            resultado.className = "resultado " + data.resultado;
+            resultado.textContent = "RESULTADO: " + data.resultado.toUpperCase();
+            resultado.style.display = "block";
+            
+            // Render pasos
+            if(data.pasos) {
+                panelEjecucion.style.display = "block";
+                pasosContainer.innerHTML = data.pasos.map((p, i) => {
+                    return `<div class="paso-item">
+                        <strong>Paso ${i}:</strong> Estado <code>${p.estado}</code> 
+                        (Entrada: <span style="color:#e94560">${p.simbolo}</span>)
+                    </div>`;
+                }).join('');
+            }
+        } catch(err) {
+            resultado.className = "resultado rechazado";
+            resultado.textContent = "Error de conexión";
+            resultado.style.display = "block";
+        }
+    }
+</script>
+
+</body>
+</html>
